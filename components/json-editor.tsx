@@ -298,77 +298,92 @@ export function JsonEditor({ title, data, onChange }: JsonEditorProps) {
       </CardHeader>
       <CardContent>
         {columns.length > 0 ? (
-          <div className="border rounded-lg overflow-hidden">
-            {/* Header của bảng với tên cột và kiểu dữ liệu */}
-            <div className="bg-muted/50 border-b">
-              <div
-                className="grid gap-px"
-                style={{ gridTemplateColumns: `repeat(${columns.length + 1}, minmax(120px, 1fr))` }}
-              >
-                {columns.map((column) => (
-                  <div key={column.key} className="p-3 bg-background">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-sm font-medium truncate">{column.displayName}</span>
-                      <Badge variant="outline" className={`text-xs w-fit ${getValueColor(column.type)}`}>
-                        {column.type}
-                      </Badge>
+          <div className="overflow-x-auto">
+            <div className="border rounded-lg overflow-hidden min-w-max relative">
+              {/* Header của bảng với tên cột và kiểu dữ liệu */}
+              <div className="bg-muted/50 border-b flex">
+                <div className="sticky left-0 z-10 bg-muted/50 border-r">
+                  <div className="p-3 bg-background w-16 flex flex-col gap-1">
+                    <span className="text-sm font-medium">STT</span>
+                  </div>
+                </div>
+
+                <div
+                  className="grid gap-px flex-1"
+                  style={{ gridTemplateColumns: `repeat(${columns.length + 1}, minmax(150px, 200px))` }}
+                >
+                  {columns.map((column) => (
+                    <div key={column.key} className="p-3 bg-background">
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm font-medium truncate">{column.displayName}</span>
+                        <Badge variant="outline" className={`text-xs w-fit ${getValueColor(column.type)}`}>
+                          {column.type}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="p-3 bg-background">
+                    <span className="text-sm font-medium">Thao tác</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Nội dung bảng với các dòng dữ liệu */}
+              <div className="divide-y">
+                {rows.map((row, index) => (
+                  <div key={row.id} className="hover:bg-muted/20 flex">
+                    <div className="sticky left-0 z-10 bg-background border-r">
+                      <div className="p-2 w-16 flex items-center justify-center">
+                        <span className="text-sm font-medium text-muted-foreground">{index + 1}</span>
+                      </div>
+                    </div>
+
+                    <div
+                      className="grid gap-px flex-1"
+                      style={{ gridTemplateColumns: `repeat(${columns.length + 1}, minmax(150px, 200px))` }}
+                    >
+                      {columns.map((column) => (
+                        <div key={`${row.id}-${column.key}`} className="p-2 bg-background">
+                          {/* Render input khác nhau tùy theo kiểu dữ liệu */}
+                          {column.type === "boolean" ? (
+                            <Select
+                              value={String(row.values[column.key] || false)}
+                              onValueChange={(value) => handleCellChange(row.id, column.key, value)}
+                            >
+                              <SelectTrigger className="h-8">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="true">true</SelectItem>
+                                <SelectItem value="false">false</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Input
+                              type={column.type === "number" ? "number" : "text"}
+                              value={String(row.values[column.key] || "")}
+                              onChange={(e) => handleCellChange(row.id, column.key, e.target.value)}
+                              className="h-8 text-sm"
+                              placeholder={`Nhập ${column.type}...`}
+                            />
+                          )}
+                        </div>
+                      ))}
+                      {/* Cột thao tác với nút xóa */}
+                      <div className="p-2 bg-background">
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteRow(row.id)}
+                          className="h-8 w-8 p-0"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
-                <div className="p-3 bg-background">
-                  <span className="text-sm font-medium">Thao tác</span>
-                </div>
               </div>
-            </div>
-
-            {/* Nội dung bảng với các dòng dữ liệu */}
-            <div className="divide-y">
-              {rows.map((row) => (
-                <div
-                  key={row.id}
-                  className="grid gap-px hover:bg-muted/20"
-                  style={{ gridTemplateColumns: `repeat(${columns.length + 1}, minmax(120px, 1fr))` }}
-                >
-                  {columns.map((column) => (
-                    <div key={`${row.id}-${column.key}`} className="p-2 bg-background">
-                      {/* Render input khác nhau tùy theo kiểu dữ liệu */}
-                      {column.type === "boolean" ? (
-                        <Select
-                          value={String(row.values[column.key] || false)}
-                          onValueChange={(value) => handleCellChange(row.id, column.key, value)}
-                        >
-                          <SelectTrigger className="h-8">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="true">true</SelectItem>
-                            <SelectItem value="false">false</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <Input
-                          type={column.type === "number" ? "number" : "text"}
-                          value={String(row.values[column.key] || "")}
-                          onChange={(e) => handleCellChange(row.id, column.key, e.target.value)}
-                          className="h-8 text-sm"
-                          placeholder={`Nhập ${column.type}...`}
-                        />
-                      )}
-                    </div>
-                  ))}
-                  {/* Cột thao tác với nút xóa */}
-                  <div className="p-2 bg-background">
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDeleteRow(row.id)}
-                      className="h-8 w-8 p-0"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         ) : (

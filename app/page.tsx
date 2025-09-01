@@ -37,6 +37,7 @@ export default function JsonValidationApp() {
   const [exportFileName, setExportFileName] = useState<string>("") // Tên file khi xuất
   const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]) // Danh sách lỗi validation
   const [showValidation, setShowValidation] = useState<boolean>(false) // Hiển thị/ẩn panel validation
+  const [resetTrigger, setResetTrigger] = useState<number>(0) // Trigger để reset validation khi upload file mới
   const { toast } = useToast() // Hook để hiển thị thông báo toast
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,6 +60,9 @@ export default function JsonValidationApp() {
         const parsed = JSON.parse(content)
         setJsonData(parsed)
         setError("")
+        setValidationErrors([])
+        setShowValidation(false)
+        setResetTrigger((prev) => prev + 1)
       } catch (err) {
         setError("File JSON không hợp lệ. Vui lòng kiểm tra cú pháp.")
         setJsonData(null)
@@ -180,7 +184,7 @@ export default function JsonValidationApp() {
     setShowValidation(!showValidation)
   }
 
-  const handleValidationChange = (errors: ValidationError[]) => {
+  const handleValidationResults = (errors: ValidationError[]) => {
     setValidationErrors(errors)
     if (errors.length > 0) {
       toast({
@@ -194,6 +198,10 @@ export default function JsonValidationApp() {
         description: "Tất cả dữ liệu đều hợp lệ!",
       })
     }
+  }
+
+  const handleValidationChange = (errors: ValidationError[]) => {
+    setValidationErrors(errors)
   }
 
   return (
@@ -333,12 +341,6 @@ export default function JsonValidationApp() {
                 {showValidation ? "Ẩn Validation" : "Hiện Validation"}
               </Button>
 
-              {/* Nút chạy validation */}
-              <Button variant="secondary" onClick={validateData} className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4" />
-                Validation
-              </Button>
-
               {/* Nút sao chép JSON */}
               <Button variant="outline" onClick={copyToClipboard} className="flex items-center gap-2 bg-transparent">
                 <Copy className="h-4 w-4" />
@@ -347,7 +349,14 @@ export default function JsonValidationApp() {
             </div>
 
             {/* Panel validation (hiển thị khi showValidation = true) */}
-            {showValidation && <ValidationManager data={jsonData} onValidationChange={handleValidationChange} />}
+            {showValidation && (
+              <ValidationManager
+                data={jsonData}
+                onValidationChange={handleValidationChange}
+                onManualValidation={handleValidationResults}
+                resetTrigger={resetTrigger}
+              />
+            )}
 
             {/* Hiển thị Area Header (chỉ đọc) */}
             {jsonData.area_header && <JsonViewer title="Area Header" data={jsonData.area_header} />}
